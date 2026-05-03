@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>İngilizce Bağlaçlar</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #0f0f1a;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── TAB BAR ── */
+  .tab-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(15,15,26,0.97);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    padding: 0 8px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 14px 6px 12px;
+    background: none;
+    border: none;
+    color: rgba(168,218,220,0.5);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(0.85rem, 3vw, 1.05rem);
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .tab-btn .tab-emoji { font-size: 1.2rem; }
+
+  .tab-btn::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 15%; right: 15%;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: transparent;
+    transition: background 0.2s;
+  }
+
+  .tab-btn.active { color: white; }
+  .tab-btn.active.t1::after { background: #E63946; }
+  .tab-btn.active.t2::after { background: #F4A261; }
+  .tab-btn.active.t3::after { background: #2EC4B6; }
+
+  /* ── PAGES ── */
+  .page { display: none; padding: 20px; }
+  .page.active { display: block; }
+
+  /* ─────── ZITLIK ─────── */
+  .page-zit {
+    background: #1D3557;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(230,57,70,0.15) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(69,123,157,0.2) 0%, transparent 50%);
+  }
+  .page-zit .header h1 { color: #F1FAEE; }
+  .page-zit .header p { color: #A8DADC; }
+  .page-zit .memory-tip { background: linear-gradient(135deg,#E63946,#b02030); box-shadow: 0 8px 24px rgba(230,57,70,0.4); }
+  .page-zit .section-title { color: #A8DADC; border-color: #E63946; }
+  .page-zit .card { background: rgba(241,250,238,0.06); border-color: rgba(168,218,220,0.2); }
+  .page-zit .card::before { background: #E63946; }
+  .page-zit .card:hover { background: rgba(230,57,70,0.12); border-color: #E63946; }
+  .page-zit .turkish { color: #A8DADC; }
+  .page-zit .synonyms { color: rgba(168,218,220,0.7); }
+  .page-zit .synonyms span { background: rgba(168,218,220,0.1); }
+  .page-zit .mnemonic { background: rgba(230,57,70,0.15); color: #ffb3b3; }
+  .page-zit .quiz-btn { background: linear-gradient(135deg,#E63946,#b02030); box-shadow: 0 4px 14px rgba(230,57,70,0.4); }
+  .page-zit .vs-box { background: rgba(241,250,238,0.07); }
+  .page-zit .vs-box .label { color: #A8DADC; }
+  .page-zit .vs-box .example { color: #F1FAEE; }
+  .page-zit .vs-connector { color: #E63946; }
+
+  /* ─────── SEBEP-SONUÇ ─────── */
+  .page-seb {
+    background: #1a1a2e;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 15% 30%, rgba(244,162,97,0.12) 0%, transparent 45%),
+      radial-gradient(circle at 85% 70%, rgba(231,111,81,0.12) 0%, transparent 45%);
+  }
+  .page-seb .header h1 { color: #F1FAEE; }
+  .page-seb .header p { color: #F4A261; }
+  .page-seb .memory-tip { background: linear-gradient(135deg, rgba(244,162,97,0.2), rgba(231,111,81,0.2)); border: 1px solid rgba(244,162,97,0.4); }
+  .page-seb .memory-tip strong { color: #F4A261; }
+  .page-seb .section-title { color: #F4A261; border-color: #E76F51; }
+  .page-seb .card { background: rgba(255,255,255,0.05); border-color: rgba(244,162,97,0.15); }
+  .page-seb .card::before { background: linear-gradient(to bottom,#F4A261,#E76F51); }
+  .page-seb .card:hover { background: rgba(244,162,97,0.1); border-color: #F4A261; }
+  .page-seb .turkish { color: #F4A261; }
+  .page-seb .synonyms { color: rgba(244,162,97,0.6); }
+  .page-seb .synonyms span { background: rgba(244,162,97,0.08); }
+  .page-seb .mnemonic { background: rgba(244,162,97,0.1); border-left: 3px solid #F4A261; color: #ffd4a0; }
+  .page-seb .quiz-btn { background: linear-gradient(135deg,#F4A261,#E76F51); box-shadow: 0 4px 14px rgba(231,111,81,0.4); }
+  .page-seb .flow-box { background: rgba(255,255,255,0.06); border-color: rgba(244,162,97,0.3); }
+  .page-seb .flow-box .label { color: #F4A261; }
+  .page-seb .flow-box .example { color: #F1FAEE; }
+  .page-seb .flow-arrow { color: #E76F51; }
+  .badge-cause { background: rgba(244,162,97,0.2); color: #ffd4a0; }
+  .badge-effect { background: rgba(46,196,182,0.2); color: #7ffffa; }
+  .badge-both-seb { background: rgba(107,78,255,0.2); color: #c4b5fd; }
+
+  /* ─────── KOŞUL ─────── */
+  .page-kos {
+    background: #0f0f1a;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 10% 40%, rgba(46,196,182,0.1) 0%, transparent 45%),
+      radial-gradient(circle at 90% 60%, rgba(107,78,255,0.12) 0%, transparent 45%);
+  }
+  .page-kos .header h1 {
+    background: linear-gradient(135deg,#2EC4B6,#6B4EFF);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .page-kos .header p { color: #A8DADC; }
+  .page-kos .memory-tip { background: linear-gradient(135deg,rgba(46,196,182,0.15),rgba(107,78,255,0.15)); border: 1px solid rgba(46,196,182,0.3); }
+  .page-kos .memory-tip strong { color: #2EC4B6; }
+  .page-kos .section-title { color: #2EC4B6; border-color: #2EC4B6; }
+  .page-kos .card { background: rgba(255,255,255,0.04); border-color: rgba(46,196,182,0.15); }
+  .page-kos .card::before { background: linear-gradient(to bottom,#2EC4B6,#6B4EFF); }
+  .page-kos .card:hover { background: rgba(46,196,182,0.08); border-color: #2EC4B6; }
+  .page-kos .turkish { color: #2EC4B6; }
+  .page-kos .synonyms { color: rgba(46,196,182,0.55); }
+  .page-kos .synonyms span { background: rgba(46,196,182,0.07); }
+  .page-kos .mnemonic { background: rgba(46,196,182,0.08); border-left: 3px solid #2EC4B6; color: #7ffffa; }
+  .page-kos .quiz-btn { background: linear-gradient(135deg,#2EC4B6,#6B4EFF); box-shadow: 0 4px 14px rgba(46,196,182,0.35); }
+  .page-kos .condition-formula { background: rgba(255,255,255,0.04); border-color: rgba(46,196,182,0.2); }
+  .page-kos .formula-title { color: #2EC4B6; }
+  .page-kos .f-box { background: rgba(46,196,182,0.12); border-color: rgba(46,196,182,0.25); color: #2EC4B6; }
+  .page-kos .f-box.neg { background: rgba(231,111,81,0.12); border-color: rgba(231,111,81,0.25); color: #ffb49a; }
+  .page-kos .f-arrow { color: #A8DADC; opacity: 0.6; }
+  .page-kos .f-text { color: rgba(241,250,238,0.7); font-size: 0.82rem; }
+  .badge-pos { background: rgba(46,196,182,0.2); color: #7ffffa; }
+  .badge-neg { background: rgba(231,111,81,0.2); color: #ffb49a; }
+  .badge-time { background: rgba(107,78,255,0.2); color: #c4b5fd; }
+  .badge-dur { background: rgba(244,162,97,0.2); color: #ffd4a0; }
+  .badge-special { background: rgba(107,78,255,0.2); color: #c4b5fd; }
+
+  /* ── SHARED COMPONENTS ── */
+  .header { text-align: center; margin-bottom: 28px; animation: slideDown 0.5s ease; }
+  .header h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(1.8rem, 6vw, 3.5rem); letter-spacing: 4px; line-height: 1.1; }
+  .header .emoji-title { font-size: clamp(1.8rem, 5vw, 3rem); margin-bottom: 4px; }
+  .header p { font-size: 0.9rem; margin-top: 6px; font-weight: 600; }
+
+  .memory-tip { border-radius: 16px; padding: 18px 20px; margin-bottom: 24px; color: white; display: flex; align-items: flex-start; gap: 12px; animation: fadeIn 0.7s ease 0.2s both; }
+  .memory-tip .icon { font-size: 1.8rem; flex-shrink: 0; margin-top: 2px; }
+  .memory-tip strong { display: block; font-size: 1rem; margin-bottom: 4px; }
+  .memory-tip p { font-size: 0.85rem; opacity: 0.92; line-height: 1.5; }
+
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.25rem; letter-spacing: 3px; margin: 22px 0 12px; padding-left: 8px; border-left: 4px solid; }
+
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 8px; }
+
+  .card { border: 1px solid; border-radius: 14px; padding: 16px 18px; cursor: pointer; transition: all 0.25s ease; position: relative; overflow: hidden; animation: fadeIn 0.5s ease both; }
+  .card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; border-radius: 14px 0 0 14px; }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.35); }
+  .card:active { transform: translateY(0); }
+  .card.flipped .card-back { display: block; }
+  .card.flipped .card-front { display: none; }
+  .card-back { display: none; }
+
+  .english { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; color: #F1FAEE; letter-spacing: 1px; }
+  .turkish { font-size: 0.88rem; margin-top: 3px; font-weight: 700; }
+  .synonyms { margin-top: 8px; font-size: 0.77rem; }
+  .synonyms span { display: inline-block; border-radius: 20px; padding: 1px 8px; margin: 2px 2px 0 0; }
+  .mnemonic { border-radius: 0 8px 8px 0; padding: 8px 12px; font-size: 0.82rem; font-style: italic; line-height: 1.5; margin-bottom: 10px; }
+  .mnemonic::before { content: '💡 '; }
+  .example-sentence { font-size: 0.82rem; color: rgba(241,250,238,0.6); font-style: italic; margin-top: 8px; line-height: 1.5; border-top: 1px solid rgba(255,255,255,0.07); padding-top: 8px; }
+  .tap-hint { font-size: 0.7rem; color: rgba(168,218,220,0.45); position: absolute; bottom: 8px; right: 10px; }
+  .type-badge { display: inline-block; font-size: 0.68rem; padding: 2px 8px; border-radius: 10px; margin-top: 6px; font-weight: 800; letter-spacing: 0.5px; }
+
+  /* VS visual (zıtlık) */
+  .vs-visual { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 24px; animation: fadeIn 0.8s ease 0.35s both; }
+  .vs-box { border-radius: 12px; padding: 12px 18px; text-align: center; flex: 1; max-width: 160px; }
+  .vs-box .label { font-size: 0.72rem; opacity: 0.7; }
+  .vs-box .example { font-size: 0.9rem; font-weight: 700; margin-top: 3px; }
+  .vs-connector { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; }
+
+  /* Flow visual (sebep-sonuç) */
+  .flow-visual { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; animation: fadeIn 0.8s ease 0.3s both; }
+  .flow-box { border: 1px solid; border-radius: 12px; padding: 10px 14px; text-align: center; min-width: 100px; }
+  .flow-box .label { font-size: 0.7rem; font-weight: 700; letter-spacing: 1px; }
+  .flow-box .example { font-size: 0.85rem; font-weight: 600; margin-top: 3px; }
+  .flow-arrow { font-size: 1.6rem; }
+
+  /* Condition formula (koşul) */
+  .condition-formula { border: 1px solid; border-radius: 14px; padding: 14px 18px; margin-bottom: 22px; animation: fadeIn 0.8s ease 0.35s both; }
+  .formula-title { font-size: 0.72rem; font-weight: 800; letter-spacing: 2px; margin-bottom: 10px; }
+  .formula-row { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; font-size: 0.85rem; color: #F1FAEE; flex-wrap: wrap; }
+  .f-box { border: 1px solid; border-radius: 8px; padding: 3px 10px; font-weight: 700; font-size: 0.82rem; }
+
+  /* Quiz */
+  .score-bar { background: rgba(255,255,255,0.05); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; color: #A8DADC; font-size: 0.88rem; font-weight: 700; }
+  .score-val { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; color: #F1FAEE; }
+  .quiz-btn { display: block; width: 100%; margin: 20px 0 8px; padding: 14px; color: white; font-family: 'Bebas Neue', sans-serif; font-size: 1.25rem; letter-spacing: 2px; border: none; border-radius: 12px; cursor: pointer; transition: all 0.2s; }
+  .quiz-btn:hover, .quiz-btn:active { transform: translateY(-1px); filter: brightness(1.1); }
+  .quiz-area { background: rgba(255,255,255,0.05); border-radius: 14px; padding: 18px; margin-top: 8px; display: none; animation: fadeIn 0.4s ease; }
+  .quiz-area.active { display: block; }
+  .quiz-q { color: #F1FAEE; font-size: 1rem; font-weight: 700; margin-bottom: 14px; }
+  .quiz-q em { color: #A8DADC; font-style: normal; font-size: 1.15rem; }
+  .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .opt-btn { padding: 10px; background: rgba(168,218,220,0.08); border: 1px solid rgba(168,218,220,0.15); border-radius: 8px; color: #F1FAEE; font-family: 'Nunito', sans-serif; font-size: 0.87rem; cursor: pointer; transition: all 0.2s; font-weight: 600; }
+  .opt-btn:hover { background: rgba(168,218,220,0.18); }
+  .opt-btn.correct { background: rgba(50,200,100,0.25); border-color: #32c864; color: #90ffb8; }
+  .opt-btn.wrong { background: rgba(230,57,70,0.25); border-color: #E63946; color: #ffb3b3; }
+  .quiz-result { text-align: center; margin-top: 12px; font-weight: 700; font-size: 0.95rem; color: #F1FAEE; min-height: 22px; }
+
+  @keyframes slideDown { from { transform: translateY(-16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<!-- TAB BAR -->
+<div class="tab-bar">
+  <button class="tab-btn t1 active" onclick="switchTab(0)">
+    <span class="tab-emoji">⚔️</span>ZITLIK
+  </button>
+  <button class="tab-btn t2" onclick="switchTab(1)">
+    <span class="tab-emoji">⚡</span>SEBEP-SONUÇ
+  </button>
+  <button class="tab-btn t3" onclick="switchTab(2)">
+    <span class="tab-emoji">🔑</span>KOŞUL
+  </button>
+</div>
+
+<!-- ═══════════════ PAGE 1: ZITLIK ═══════════════ -->
+<div class="page page-zit active" id="p0">
+
+  <div class="header">
+    <div class="emoji-title">⚔️</div>
+    <h1>ZITLIK BAĞLAÇLARI</h1>
+    <p>Karşıtlık · Kıyaslama · Çelişki ifadeleri — 18 bağlaç</p>
+  </div>
+
+  <div class="memory-tip">
+    <div class="icon">🧠</div>
+    <div>
+      <strong>Hafıza Tekniği: "ZIT KUTUPLAR" Yöntemi</strong>
+      <p>Bu bağlaçlar hep <b>iki zıt fikri birbirine bağlar</b>. Sol kolunuzda GÜNEŞ ☀️, sağ kolunuzda KAR ❄️ hayal edin. "Although it's sunny, it's cold" — iki zıt gerçek, tek cümlede!</p>
+    </div>
+  </div>
+
+  <div class="vs-visual">
+    <div class="vs-box"><div class="label">DURUM A</div><div class="example">☀️ Hava güzel</div></div>
+    <div class="vs-connector">VS</div>
+    <div class="vs-box"><div class="label">DURUM B</div><div class="example">❄️ Üşüyorum</div></div>
+  </div>
+
+  <div class="section-title">📌 "-E RAĞMEN" GRUBU</div>
+  <div class="cards-grid" id="z-g1"></div>
+  <div class="section-title">📌 "FAKAT / AMA" GRUBU</div>
+  <div class="cards-grid" id="z-g2"></div>
+  <div class="section-title">📌 "AKSİNE / OYSA" GRUBU</div>
+  <div class="cards-grid" id="z-g3"></div>
+  <div class="section-title">📌 "YİNE DE" GRUBU</div>
+  <div class="cards-grid" id="z-g4"></div>
+
+  <div class="score-bar"><span>Quiz Skoru</span><span class="score-val" id="zScore">0 / 0</span></div>
+  <button class="quiz-btn" onclick="startQuiz('z')">🎯 QUIZ BAŞLAT</button>
+  <div class="quiz-area" id="zQuiz"></div>
+</div>
+
+<!-- ═══════════════ PAGE 2: SEBEP-SONUÇ ═══════════════ -->
+<div class="page page-seb" id="p1">
+
+  <div class="header">
+    <div class="emoji-title">⚡</div>
+    <h1>SEBEP-SONUÇ BAĞLAÇLARI</h1>
+    <p>Neden · Çünkü · Dolayısıyla · Amaç — 31 bağlaç</p>
+  </div>
+
+  <div class="memory-tip">
+    <div class="icon">🧠</div>
+    <div>
+      <strong>Hafıza Tekniği: "DOMINO EFEKTİ"</strong>
+      <p>Bir domino taşı düşer → ötekini devirir. Sebep-sonuç bağlaçları tam böyle çalışır. <b>CAUSE (sebep)</b> → <b>EFFECT (sonuç)</b>. Her bağlacı öğrenirken domino zincirini hayal edin!</p>
+    </div>
+  </div>
+
+  <div class="flow-visual">
+    <div class="flow-box"><div class="label">SEBEP</div><div class="example">🌧️ Yağmur yağdı</div></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box"><div class="label">BAĞLAÇ</div><div class="example">therefore</div></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box"><div class="label">SONUÇ</div><div class="example">🏠 Evde kaldım</div></div>
+  </div>
+
+  <div class="section-title">⚡ SEBEP Bağlaçları</div>
+  <div class="cards-grid" id="s-g1"></div>
+  <div class="section-title">💥 SONUÇ Bağlaçları</div>
+  <div class="cards-grid" id="s-g2"></div>
+  <div class="section-title">🎯 AMAÇ Bağlaçları</div>
+  <div class="cards-grid" id="s-g3"></div>
+  <div class="section-title">➕ EK & VURGU Bağlaçları</div>
+  <div class="cards-grid" id="s-g4"></div>
+
+  <div class="score-bar"><span>Quiz Skoru</span><span class="score-val" id="sScore">0 / 0</span></div>
+  <button class="quiz-btn" onclick="startQuiz('s')">🎯 QUIZ BAŞLAT</button>
+  <div class="quiz-area" id="sQuiz"></div>
+</div>
+
+<!-- ═══════════════ PAGE 3: KOŞUL ═══════════════ -->
+<div class="page page-kos" id="p2">
+
+  <div class="header">
+    <div class="emoji-title">🔑</div>
+    <h1>KOŞUL BAĞLAÇLARI</h1>
+    <p>Şart · Varsayım · Zaman + Koşul — 26 bağlaç</p>
+  </div>
+
+  <div class="memory-tip">
+    <div class="icon">🧠</div>
+    <div>
+      <strong>Hafıza Tekniği: "ANAHTAR & KİLİT" Yöntemi</strong>
+      <p>Koşul bağlaçları bir <b>anahtar 🔑</b> gibidir: doğru koşulu sağlarsan kapı açılır, sağlamazsan kapalı kalır. IF = anahtar, THEN = açılan kapı!</p>
+    </div>
+  </div>
+
+  <div class="condition-formula">
+    <div class="formula-title">📐 KOŞUL FORMÜLLERI</div>
+    <div class="formula-row"><div class="f-box">if A</div><span class="f-arrow">→</span><div class="f-box">B olur</div><span class="f-text">"If you study, you will pass."</span></div>
+    <div class="formula-row"><div class="f-box neg">unless A</div><span class="f-arrow">→</span><div class="f-box neg">B olmaz</div><span class="f-text">"Unless you study, you will fail."</span></div>
+    <div class="formula-row"><div class="f-box">provided / as long as</div><span class="f-arrow">→</span><span class="f-text">Koşuluyla / sürece</span></div>
+  </div>
+
+  <div class="section-title">✅ POZİTİF KOŞUL</div>
+  <div class="cards-grid" id="k-pos"></div>
+  <div class="section-title">❌ NEGATİF / AKSİ KOŞUL</div>
+  <div class="cards-grid" id="k-neg"></div>
+  <div class="section-title">⏱️ ZAMAN + KOŞUL</div>
+  <div class="cards-grid" id="k-time"></div>
+  <div class="section-title">🎭 VARSAYIM / ÖZEL KOŞUL</div>
+  <div class="cards-grid" id="k-special"></div>
+
+  <div class="score-bar"><span>Quiz Skoru</span><span class="score-val" id="kScore">0 / 0</span></div>
+  <button class="quiz-btn" onclick="startQuiz('k')">🎯 QUIZ BAŞLAT</button>
+  <div class="quiz-area" id="kQuiz"></div>
+</div>
+
+<script>
+// ── TAB SWITCHING ──
+function switchTab(idx) {
+  document.querySelectorAll('.page').forEach((p,i) => p.classList.toggle('active', i===idx));
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', i===idx));
+  window.scrollTo(0,0);
+}
+
+// ── DATA ──
+const zData = {
+  g1: [
+    {en:"although",tr:"-e rağmen",syn:["even though","though","despite the fact that"],tip:"ALL-THOUGH: Tüm engellere RAĞMEN devam et!"},
+    {en:"even though",tr:"-e rağmen (güçlü)",syn:["although","though"],tip:"EVEN = bile/hatta → en güçlü zıtlık bağlacı!"},
+    {en:"though",tr:"-e rağmen (hafif)",syn:["although","even though"],tip:"Kısa ve nefes gibi: cümle sonunda da kullanılır. 'I like it, though.'"},
+    {en:"despite the fact that",tr:"-e rağmen (uzun form)",syn:["although","even though"],tip:"DESPITE = rağmen. 'The FACT' vurgusu gerçeği kabul ettiğini gösterir."},
+    {en:"whereas",tr:"-e rağmen / oysa",syn:["while"],tip:"WHERE-AS: İki zıt durumu yan yana koyar."},
+    {en:"while",tr:"oysa / -iken",syn:["whereas"],tip:"Aynı anda farklı şeyler — eş zamanlı zıtlık."},
+  ],
+  g2: [
+    {en:"but",tr:"fakat, ama, ancak",syn:["yet","however"],tip:"BUT: B-U-T = Beklenti Uyuşmuyor Tamamen 😄"},
+    {en:"yet",tr:"fakat, ama (güçlü)",syn:["but","however"],tip:"YET cümle başında gelince güçlü ve dramatik!"},
+    {en:"however",tr:"ancak, bununla birlikte",syn:["but","yet"],tip:"HOW-EVER: Her zaman iki düşünce arasında köprü kurar."},
+  ],
+  g3: [
+    {en:"in contrast",tr:"aksine, buna karşın",syn:["on the contrary"],tip:"CONTRASt = fotoğrafta kontrast = siyah-beyaz zıtlığı ☯️"},
+    {en:"on the contrary",tr:"aksine, tam tersine",syn:["in contrast"],tip:"'On the contrary' = tam tersine iddia ediyorum!"},
+    {en:"conversely",tr:"tersine, öte yandan",syn:["on the contrary"],tip:"CONVERSE shoes logosu 🌟 — tersine çevrilmiş düşünce!"},
+    {en:"on the other hand",tr:"öte yandan",syn:[],tip:"İki elin imgesi 🤲: sol el A görüşü, sağ el B görüşü."},
+  ],
+  g4: [
+    {en:"nonetheless",tr:"yine de, buna rağmen",syn:["nevertheless","still"],tip:"NONE-THE-LESS: Hiçbiri daha az değil → YINE DE devam!"},
+    {en:"nevertheless",tr:"yine de",syn:["nonetheless","still"],tip:"NEVER-THE-LESS: Asla eksik kalmadan → YINE DE yapacağım!"},
+    {en:"still",tr:"yine de / hâlâ",syn:["nevertheless","nonetheless"],tip:"STILL = durgun su. Ne olursa olsun durgun kalmak 💧"},
+    {en:"instead",tr:"yerine, bunun yerine",syn:[],tip:"IN-STEAD: Başka bir şey koy yerine! Değiştirme bağlacı."},
+  ]
+};
+
+const sData = {
+  g1: [
+    {en:"because",tr:"-dığı için, çünkü",syn:["as","since"],badge:"badge-cause",bt:"SEBEP",tip:"BE-CAUSE = 'olma nedeni'. Doğrudan sebebi gösterir!",ex:"She left <em>because</em> she was tired."},
+    {en:"since",tr:"-dığı için / -den beri",syn:["because","as"],badge:"badge-cause",bt:"SEBEP",tip:"SINCE = hem 'çünkü' hem 'o zamandan beri'. İki anlamlı! ⏱️",ex:"<em>Since</em> it was late, we stayed home."},
+    {en:"as",tr:"-dığı için / -iken / gibi",syn:["because","since"],badge:"badge-both-seb",bt:"ÇOKLU",tip:"AS = en çok yönlü bağlaç! Hem sebep hem zaman hem karşılaştırma.",ex:"<em>As</em> he spoke, everyone listened."},
+    {en:"now that",tr:"-dığı için, artık",syn:["since"],badge:"badge-cause",bt:"SEBEP",tip:"NOW THAT = 'artık bu gerçek olduğu için'. Yeni durumun sebebini anlatır.",ex:"<em>Now that</em> you're here, we can start."},
+    {en:"in that",tr:"çünkü, bu açıdan",syn:["because"],badge:"badge-cause",bt:"SEBEP",tip:"IN THAT = 'şu açıdan ki'. Akademik metinlerde çok sık. YDS favorisi!",ex:"It's useful <em>in that</em> it saves time."},
+    {en:"on the grounds that",tr:"-e dayanarak, gerekçesiyle",syn:["because"],badge:"badge-cause",bt:"SEBEP",tip:"GROUNDS = gerekçe/zemin. Hukuki ve resmi dilde kullanılır.",ex:"He was fired <em>on the grounds that</em> he lied."},
+  ],
+  g2: [
+    {en:"so",tr:"bu yüzden, böylece",syn:["therefore","thus","hence","consequently"],badge:"badge-effect",bt:"SONUÇ",tip:"SO: S-O = Sonuç Ortaya çıktı! En günlük sonuç bağlacı.",ex:"It was cold, <em>so</em> I wore a coat."},
+    {en:"therefore",tr:"bu nedenle, dolayısıyla",syn:["thus","hence","consequently","so"],badge:"badge-effect",bt:"SONUÇ",tip:"THERE-FORE = 'o nedenden dolayı'. Formal ve akademik. YDS'de çok çıkar!",ex:"She studied hard; <em>therefore</em>, she passed."},
+    {en:"thus",tr:"böylece, bu yüzden",syn:["therefore","hence","so"],badge:"badge-effect",bt:"SONUÇ",tip:"THUS: En kısa formal sonuç bağlacı! Latin kökenli.",ex:"Water freezes; <em>thus</em>, ice forms."},
+    {en:"hence",tr:"bu yüzden, bu nedenle",syn:["therefore","thus","so"],badge:"badge-effect",bt:"SONUÇ",tip:"HENCE: Sherlock Holmes 'Hence, my dear Watson...' derdi! 🔍",ex:"The data was wrong; <em>hence</em> the error."},
+    {en:"consequently",tr:"sonuç olarak, bu yüzden",syn:["therefore","thus","hence"],badge:"badge-effect",bt:"SONUÇ",tip:"CONSEQUENT = 'peşinden gelen'. Consequence = sonuç.",ex:"<em>Consequently</em>, the project failed."},
+    {en:"as a result",tr:"sonuç olarak",syn:["as a consequence","consequently"],badge:"badge-effect",bt:"SONUÇ",tip:"AS A RESULT: En doğrudan sonuç ifadesi. Kolayca hatırlanır!",ex:"<em>As a result</em>, prices went up."},
+    {en:"as a consequence",tr:"sonuç olarak",syn:["as a result","consequently"],badge:"badge-effect",bt:"SONUÇ",tip:"CONSEQUENCE: CON + SEQUENCE → sıra bozulunca sonuç çıkar! 🎲",ex:"<em>As a consequence</em>, he resigned."},
+    {en:"thereby",tr:"böylece, bu nedenle",syn:["thus","therefore"],badge:"badge-effect",bt:"SONUÇ",tip:"THERE-BY = 'o sayede'. Eylemi ve sonucunu tek nefeste anlatır.",ex:"He trained daily, <em>thereby</em> improving."},
+    {en:"and so",tr:"ve böylece, bu nedenle",syn:["so","therefore"],badge:"badge-effect",bt:"SONUÇ",tip:"AND SO = 've bu yüzden'. Anlatı akışında doğal geçiş.",ex:"It rained, <em>and so</em> we stayed in."},
+    {en:"that is why",tr:"işte bu yüzden",syn:["therefore","consequently"],badge:"badge-effect",bt:"SONUÇ",tip:"THAT IS WHY = 'İşte NEDEN bu böyle!'. Vurgulu sonuç.",ex:"<em>That is why</em> I left early."},
+    {en:"which is why",tr:"işte bu yüzden (ref)",syn:["that is why"],badge:"badge-effect",bt:"SONUÇ",tip:"WHICH IS WHY: Cümle içinde geliştirme yapar. Akademik YDS favorisi!",ex:"It's rare, <em>which is why</em> it costs more."},
+    {en:"accordingly",tr:"bu doğrultuda, buna göre",syn:["thus","therefore"],badge:"badge-effect",bt:"SONUÇ",tip:"ACCORD = anlaşma/uyum → ACCORDINGLY = 'buna uygun olarak'.",ex:"Plans changed; we acted <em>accordingly</em>."},
+  ],
+  g3: [
+    {en:"so that",tr:"-sın diye, amacıyla",syn:["in order that"],badge:"badge-cause",bt:"AMAÇ",tip:"SO THAT = 'ÖYLE Kİ olsun'. Niyeti/amacı gösterir.",ex:"Study hard <em>so that</em> you can pass."},
+    {en:"in order that",tr:"-sın diye, amacıyla",syn:["so that"],badge:"badge-cause",bt:"AMAÇ",tip:"IN ORDER THAT: Çok formal! Resmi belgelerde sıkça kullanılır.",ex:"Speak clearly <em>in order that</em> all can hear."},
+    {en:"lest",tr:"-mesin diye (olumsuz amaç)",syn:[],badge:"badge-cause",bt:"OLUMSUZ AMAÇ",tip:"LEST = 'OLMASIN diye'. Nadir ama çarpıcı! 'Lest we forget.'",ex:"Take notes <em>lest</em> you forget."},
+  ],
+  g4: [
+    {en:"moreover",tr:"dahası, ayrıca",syn:["furthermore","in addition","what is more","also"],badge:"badge-both-seb",bt:"EK",tip:"MORE-OVER = 'üstelik daha fazlası var!'",ex:"It's cheap; <em>moreover</em>, it's efficient."},
+    {en:"furthermore",tr:"ayrıca, bunun yanı sıra",syn:["moreover","in addition","also"],badge:"badge-both-seb",bt:"EK",tip:"FURTHER-MORE = 'daha ÖTEYE ve DAHA fazla'.",ex:"<em>Furthermore</em>, the cost is lower."},
+    {en:"in addition",tr:"ayrıca, ek olarak",syn:["furthermore","moreover","also"],badge:"badge-both-seb",bt:"EK",tip:"IN ADDITION: Matematik gibi 'toplama' yapıyor! A + B",ex:"<em>In addition</em>, we offer free shipping."},
+    {en:"additionally",tr:"ayrıca, ek olarak",syn:["furthermore","moreover"],badge:"badge-both-seb",bt:"EK",tip:"ADDITIONALLY: ADD = ekle. Sadık müttefik gibi ek bilgi!",ex:"<em>Additionally</em>, the results were clear."},
+    {en:"also",tr:"ayrıca, -de/-da",syn:["furthermore","moreover"],badge:"badge-both-seb",bt:"EK",tip:"ALSO: 'AL (al) + SO (böyle)' = Bunu da al böyle 😄",ex:"She is smart and <em>also</em> kind."},
+    {en:"what is more",tr:"üstelik, dahası",syn:["moreover","furthermore"],badge:"badge-both-seb",bt:"EK",tip:"WHAT IS MORE: 'Daha ne var biliyor musun?' Vurgulu ek bilgi.",ex:"<em>What is more</em>, he never complained."},
+    {en:"similarly",tr:"benzer şekilde",syn:["likewise"],badge:"badge-both-seb",bt:"BENZERLİK",tip:"SIMILAR = benzer → SIMILARLY = 'benzer şekilde'.",ex:"<em>Similarly</em>, the second group agreed."},
+    {en:"likewise",tr:"aynı şekilde, benzer biçimde",syn:["similarly"],badge:"badge-both-seb",bt:"BENZERLİK",tip:"LIKE-WISE: LIKE = gibi + WISE = akıllıca. Aynı yolda.",ex:"I voted yes; she did <em>likewise</em>."},
+    {en:"that is",tr:"yani, başka bir deyişle",syn:[],badge:"badge-both-seb",bt:"AÇIKLAMA",tip:"THAT IS = 'yani demek ki'. Kısaca 'i.e.' ile aynı.",ex:"It's free, <em>that is</em>, no cost at all."},
+    {en:"indeed",tr:"gerçekten, hatta",syn:["in fact"],badge:"badge-both-seb",bt:"VURGU",tip:"INDEED: 'IN DEED = fiilen, eylemde'. Önceki fikri güçlendirir.",ex:"It is <em>indeed</em> a great discovery."},
+    {en:"in fact",tr:"aslında, gerçekte",syn:["actually","indeed"],badge:"badge-both-seb",bt:"VURGU",tip:"IN FACT = 'GERÇEKTE'. Önceki varsayımı güçlendirir ya da tersine çevirir.",ex:"<em>In fact</em>, the situation is worse."},
+    {en:"actually",tr:"aslında, gerçekte",syn:["in fact"],badge:"badge-both-seb",bt:"VURGU",tip:"ACTUAL = gerçek → ACTUALLY. Günlük İngilizce'nin en sık bağlacı!",ex:"<em>Actually</em>, I disagree with you."},
+    {en:"as a matter of fact",tr:"aslında, gerçekte bakılırsa",syn:["in fact","actually"],badge:"badge-both-seb",bt:"VURGU",tip:"'MATTER OF FACT': Gerçeğin ta kendisi! Resmi ve vurgulu.",ex:"<em>As a matter of fact</em>, I was there."},
+  ]
+};
+
+const kData = {
+  pos: [
+    {en:"if",tr:"eğer, -se/-sa",syn:[],badge:"badge-pos",bt:"KOŞUL",tip:"IF: İngilizce'nin sihirli kapısı 🔑. Her şey 'eğer' ile başlar.",ex:"<em>If</em> it rains, I'll stay home."},
+    {en:"provided",tr:"koşuluyla, şartıyla",syn:["providing","on condition that","only if"],badge:"badge-pos",bt:"KOŞUL",tip:"PROVIDED = 'sağlandığı takdirde'. Resmi if!",ex:"You can go, <em>provided</em> you finish first."},
+    {en:"providing",tr:"koşuluyla, şartıyla",syn:["provided","on condition that"],badge:"badge-pos",bt:"KOŞUL",tip:"PROVIDING: Provided'in eylem hali. İkisi aynı anlam!",ex:"I'll help, <em>providing</em> you ask nicely."},
+    {en:"on condition that",tr:"koşuluyla, şartıyla",syn:["provided","providing"],badge:"badge-pos",bt:"KOŞUL",tip:"ON CONDITION: En formal ve net koşul ifadesi. Sözleşmelerde sık!",ex:"He agreed <em>on condition that</em> they paid."},
+    {en:"as long as",tr:"-dığı sürece, koşuluyla",syn:["so long as"],badge:"badge-dur",bt:"SÜRE",tip:"AS LONG AS = 'o uzunlukta = o süre boyunca'. →→→→",ex:"Stay <em>as long as</em> you want."},
+    {en:"so long as",tr:"-dığı sürece",syn:["as long as"],badge:"badge-dur",bt:"SÜRE",tip:"SO LONG AS = As long as ile tamamen aynı. SO = pekiştirici.",ex:"It's fine, <em>so long as</em> you're careful."},
+    {en:"only if",tr:"ancak koşuluyla, sadece -se",syn:["provided"],badge:"badge-pos",bt:"KOŞUL",tip:"ONLY IF: 'YALNIZCA bu koşulda!' Tek bir kapı açık! 🚪",ex:"I'll come, <em>only if</em> you invite me."},
+  ],
+  neg: [
+    {en:"unless",tr:"-mezse, -madığı takdirde",syn:[],badge:"badge-neg",bt:"OLUMSUZ",tip:"UNLESS = UN (olumsuz) + LESS (eksik). = if...not! En kritik olumsuz koşul!",ex:"<em>Unless</em> you hurry, you'll be late."},
+    {en:"otherwise",tr:"aksi takdirde, yoksa",syn:["or else","or"],badge:"badge-neg",bt:"OLUMSUZ",tip:"OTHER-WISE = 'diğer yolda'. İki seçenek var: ya bu yol, ya diğeri.",ex:"Study hard; <em>otherwise</em>, you'll fail."},
+    {en:"or else",tr:"aksi takdirde, yoksa",syn:["otherwise","or"],badge:"badge-neg",bt:"OLUMSUZ",tip:"OR ELSE: Tehditkar ton! 'Ya başka sonuç — ve o sonuç iyi değil!' 😤",ex:"Leave now, <em>or else</em> I'll call security."},
+    {en:"or",tr:"ya da, aksi takdirde",syn:["or else","otherwise"],badge:"badge-neg",bt:"OLUMSUZ",tip:"OR: İki seçenek. Koşullu kullanımda = 'yoksa'. 'Do this OR (else)...'",ex:"Hurry up, <em>or</em> we'll miss the train."},
+  ],
+  time: [
+    {en:"when",tr:"-dığı zaman, -ince",syn:[],badge:"badge-time",bt:"ZAMAN",tip:"WHEN: Bir olayın tam zamanını gösterir. TIKLAK — o an gelince! ⏰",ex:"Call me <em>when</em> you arrive."},
+    {en:"until",tr:"-e kadar, -inceye kadar",syn:[],badge:"badge-time",bt:"ZAMAN",tip:"UNTIL: Bir noktaya KADAR süren eylem. Son noktayı gösterir.",ex:"Wait here <em>until</em> I return."},
+    {en:"as soon as",tr:"yapar yapmaz, -ince",syn:[],badge:"badge-time",bt:"ZAMAN",tip:"AS SOON AS: 'HEMEN' bağlacı! İki olay arasında 0 gecikme. ⚡",ex:"<em>As soon as</em> she left, he called."},
+    {en:"by the time",tr:"-dığı zamana kadar, -ince",syn:[],badge:"badge-time",bt:"ZAMAN",tip:"BY THE TIME: Sıklıkla geç kalma/bitmiş eylem anlatır!",ex:"<em>By the time</em> he arrived, she had left."},
+    {en:"before",tr:"-den önce",syn:[],badge:"badge-time",bt:"ZAMAN",tip:"BEFORE: Eylemden ÖNCE olanı anlatır. Kronoloji bağlacı.",ex:"Wash hands <em>before</em> you eat."},
+    {en:"after",tr:"-den sonra",syn:["once"],badge:"badge-time",bt:"ZAMAN",tip:"AFTER: Bir eylemin SONRASINI anlatır. Kronoloji devam ediyor...",ex:"Relax <em>after</em> you finish work."},
+    {en:"once",tr:"-dikten sonra, bir kez",syn:["after"],badge:"badge-time",bt:"ZAMAN",tip:"ONCE: 'BİR KEZ olunca'. Tek seferlik koşul + zaman anlamı.",ex:"<em>Once</em> you sign, it's final."},
+  ],
+  special: [
+    {en:"suppose that",tr:"diyelim ki, varsayalım ki",syn:[],badge:"badge-pos",bt:"VARSAYIM",tip:"SUPPOSE THAT = 'Varsayalım ki'. Hayali durum kurar. 💭",ex:"<em>Suppose that</em> you won the lottery..."},
+    {en:"as far as",tr:"-dığı kadarıyla, -e kadar",syn:["so far as"],badge:"badge-pos",bt:"SINIR",tip:"AS FAR AS: Bilgi veya uzaklık sınırı çizer. 'As far as I know' = bildiğim kadarıyla.",ex:"<em>As far as</em> I know, it's true."},
+    {en:"so far as",tr:"-dığı kadarıyla",syn:["as far as"],badge:"badge-pos",bt:"SINIR",tip:"SO FAR AS: As far as ile aynı! Resmi metinlerde kullanılır.",ex:"<em>So far as</em> we can tell, it works."},
+    {en:"no matter",tr:"ne olursa olsun, -se de",syn:[],badge:"badge-neg",bt:"KARŞITLAMA",tip:"NO MATTER: 'HİÇBİR mesele' engelleyemez! no matter what/how/when...",ex:"<em>No matter</em> what you say, I'll go."},
+    {en:"if only",tr:"keşke, ne olurdu",syn:[],badge:"badge-neg",bt:"DİLEK",tip:"IF ONLY: 'KEŞKE' bağlacı 💔. Gerçekleşmemiş bir dilekten bahseder.",ex:"<em>If only</em> I had studied harder!"},
+    {en:"even if",tr:"-se bile, olsa dahi",syn:[],badge:"badge-neg",bt:"GÜÇLÜ KOŞUL",tip:"EVEN IF: EVEN = bile + IF = eğer. 'ÖYLE DE OLSA!'. En güçlü koşul reddiyesi!",ex:"I'll go <em>even if</em> it rains."},
+    {en:"as if",tr:"-mış gibi, sanki",syn:["as though"],badge:"badge-time",bt:"VARSAYIM",tip:"AS IF = 'SANKİ'. Gerçek olmayan karşılaştırma. 🎭",ex:"She talks <em>as if</em> she knows all."},
+    {en:"as though",tr:"-mış gibi, sanki",syn:["as if"],badge:"badge-time",bt:"VARSAYIM",tip:"AS THOUGH = As if ile TAM AYNI! Sadece biraz daha formal.",ex:"He stared <em>as though</em> he'd seen a ghost."},
+  ]
+};
+
+// ── SCORE STATE ──
+const scores = { z:{s:0,t:0}, s:{s:0,t:0}, k:{s:0,t:0} };
+const allZ = [...zData.g1,...zData.g2,...zData.g3,...zData.g4];
+const allS = [...sData.g1,...sData.g2,...sData.g3,...sData.g4];
+const allK = [...kData.pos,...kData.neg,...kData.time,...kData.special];
+
+// ── BUILD CARDS ──
+function buildCards(arr, id, showBadge=false) {
+  const c = document.getElementById(id);
+  if (!c) return;
+  arr.forEach((item, i) => {
+    const d = document.createElement('div');
+    d.className = 'card';
+    d.style.animationDelay = (i * 0.04) + 's';
+    d.innerHTML = `
+      <div class="card-front">
+        <div class="english">${item.en}</div>
+        <div class="turkish">${item.tr}</div>
+        ${showBadge && item.badge ? `<span class="type-badge ${item.badge}">${item.bt}</span>` : ''}
+        ${item.syn && item.syn.length ? `<div class="synonyms">${item.syn.map(s=>`<span>${s}</span>`).join('')}</div>` : ''}
+        <span class="tap-hint">👆 ipucu</span>
+      </div>
+      <div class="card-back">
+        <div class="mnemonic">${item.tip}</div>
+        <div class="english">${item.en}</div>
+        <div class="turkish">${item.tr}</div>
+        ${item.ex ? `<div class="example-sentence">${item.ex}</div>` : ''}
+      </div>
+    `;
+    d.onclick = () => d.classList.toggle('flipped');
+    c.appendChild(d);
+  });
+}
+
+buildCards(zData.g1,'z-g1'); buildCards(zData.g2,'z-g2');
+buildCards(zData.g3,'z-g3'); buildCards(zData.g4,'z-g4');
+buildCards(sData.g1,'s-g1',true); buildCards(sData.g2,'s-g2',true);
+buildCards(sData.g3,'s-g3',true); buildCards(sData.g4,'s-g4',true);
+buildCards(kData.pos,'k-pos',true); buildCards(kData.neg,'k-neg',true);
+buildCards(kData.time,'k-time',true); buildCards(kData.special,'k-special',true);
+
+// ── QUIZ ──
+function startQuiz(prefix) {
+  const pool = prefix==='z' ? allZ : prefix==='s' ? allS : allK;
+  const q = pool[Math.floor(Math.random()*pool.length)];
+  const wrong = pool.filter(c=>c.tr!==q.tr).sort(()=>Math.random()-0.5).slice(0,3).map(c=>c.tr);
+  const opts = [...wrong,q.tr].sort(()=>Math.random()-0.5);
+  const area = document.getElementById(prefix+'Quiz');
+  area.classList.add('active');
+  area.innerHTML = `
+    <div class="quiz-q">Bu bağlacın Türkçe karşılığı nedir?<br><br><em>"${q.en}"</em></div>
+    <div class="quiz-options">
+      ${opts.map(o=>`<button class="opt-btn" onclick="checkAns(this,'${o.replace(/'/g,"\\'")}','${q.tr.replace(/'/g,"\\'")}','${prefix}')">${o}</button>`).join('')}
+    </div>
+    <div class="quiz-result" id="${prefix}Res"></div>
+  `;
+}
+
+function checkAns(btn, chosen, correct, prefix) {
+  scores[prefix].t++;
+  document.querySelectorAll('#'+prefix+'Quiz .opt-btn').forEach(b=>b.onclick=null);
+  if(chosen===correct){
+    btn.classList.add('correct');
+    document.getElementById(prefix+'Res').innerHTML='✅ Doğru! 🎉';
+    scores[prefix].s++;
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('#'+prefix+'Quiz .opt-btn').forEach(b=>{
+      if(b.textContent.trim()===correct) b.classList.add('correct');
+    });
+    document.getElementById(prefix+'Res').innerHTML=`❌ Yanlış. Doğrusu: <strong>${correct}</strong>`;
+  }
+  document.getElementById(prefix+'Score').textContent=`${scores[prefix].s} / ${scores[prefix].t}`;
+  setTimeout(()=>startQuiz(prefix),1800);
+}
+</script>
+</body>
+</html>
